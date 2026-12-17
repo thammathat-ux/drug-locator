@@ -735,61 +735,89 @@
 
             <!-- TAB 1: LOCATIONS & AUTO GENERATOR -->
             <div id="admin-panel-locations" class="w-full space-y-5">
-              <!-- Auto Range Generator Card -->
+              <!-- Auto Range Generator Card (รองรับทั้ง 1 ระดับ หรือ 2 ระดับ + กำหนดคำเรียกเอง) -->
               <div class="rc-card p-5 sm:p-6">
                 <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
                   <div>
-                    <h3 class="font-display font-bold text-base sm:text-lg text-[#2e335a] flex items-center gap-2">
-                      <span>⚡</span><span>สร้างตู้และชั้นอัตโนมัติ (รันเลขตามช่วง)</span>
+                    <h3 class="font-display font-bold text-base sm:text-lg text-[#464a6c] flex items-center gap-2">
+                      <span>⚡</span><span>สร้างตำแหน่งจัดเก็บอัตโนมัติ (กำหนดคำเรียกและรันเลขตามช่วง)</span>
                     </h3>
-                    <p class="text-xs sm:text-sm text-[#8b92b2] mt-0.5">
-                      ระบุหมายเลขตู้และหมายเลขชั้น เช่น ตู้ 1 ถึง 10 และ ชั้น 1 ถึง 4 ระบบจะสร้างเรียงตามเลขอัตโนมัติ
+                    <p class="text-xs sm:text-sm text-[#989eb9] mt-0.5">
+                      เริ่มต้นด้วยคำว่า "ตู้ยาที่" — สามารถเปลี่ยนคำเรียกเอง เลือกใช้แค่ 1 ระดับ (เช่น ตู้อย่างเดียว หรือชั้นอย่างเดียว) หรือ 2 ระดับ (ตู้ + ชั้น) และเพิ่มใหม่ภายหลังได้ตลอด
                     </p>
                   </div>
                   <span id="gen-preview-badge" class="pink-badge px-3.5 py-1.5 rounded-full text-xs font-display font-semibold">
-                    10 ตู้ × 4 ชั้น = 40 ช่อง
+                    ตู้ยาที่ 1–10 × ชั้นที่ 1–4 (40 ช่อง)
                   </span>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <!-- Cabinet Range -->
+                  <!-- Primary Level Range -->
                   <div class="p-4 rounded-2xl bg-[#f8f9fe] border border-[#e8edf9] space-y-2.5">
-                    <label class="text-sm font-display font-semibold text-[#2e335a] block" id="gen-cab-label-title">
-                      ตู้ยาที่ (หมายเลขเริ่มต้น – สิ้นสุด)
+                    <label class="text-xs font-display font-semibold text-[#464a6c] block" id="gen-cab-label-title">
+                      1. คำเรียกตำแหน่งหลัก (เช่น ตู้ยาที่ / ชั้นยาที่ / ล็อกที่)
                     </label>
-                    <div class="flex items-center gap-2.5">
-                      <input id="gen-cab-start" type="number" min="1" max="500" value="1" oninput="updateGeneratorPreview()"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#dde3f3] bg-white text-center font-display font-bold text-[#2e335a] focus:ring-4 focus:ring-[var(--brand-soft)] focus:border-[var(--brand)] focus:outline-none" />
-                      <span class="text-[#8b92b2] font-display font-semibold">ถึง</span>
-                      <input id="gen-cab-end" type="number" min="1" max="500" value="10" oninput="updateGeneratorPreview()"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#dde3f3] bg-white text-center font-display font-bold text-[#2e335a] focus:ring-4 focus:ring-[var(--brand-soft)] focus:border-[var(--brand)] focus:outline-none" />
+                    <input id="gen-cab-label" type="text" value="ตู้ยาที่" oninput="updateGeneratorPreview()" placeholder="เช่น ตู้ยาที่, ชั้นยาที่, ล็อกที่"
+                      class="w-full px-3.5 py-2 rounded-xl border border-[#dde3f3] bg-white text-sm font-display font-semibold text-[#464a6c] focus:ring-4 focus:ring-[var(--brand-soft)] focus:border-[var(--brand)] focus:outline-none" />
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" onclick="pickLabelChip('gen-cab-label','ตู้ยาที่',updateGeneratorPreview)" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] font-display text-[#5a5f82]">ตู้ยาที่</button>
+                      <button type="button" onclick="pickLabelChip('gen-cab-label','ชั้นยาที่',updateGeneratorPreview)" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] font-display text-[#5a5f82]">ชั้นยาที่</button>
+                      <button type="button" onclick="pickLabelChip('gen-cab-label','ชั้นวางที่',updateGeneratorPreview)" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] font-display text-[#5a5f82]">ชั้นวางที่</button>
+                      <button type="button" onclick="pickLabelChip('gen-cab-label','ล็อกที่',updateGeneratorPreview)" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] font-display text-[#5a5f82]">ล็อกที่</button>
+                      <button type="button" onclick="pickLabelChip('gen-cab-label','โซนที่',updateGeneratorPreview)" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] font-display text-[#5a5f82]">โซนที่</button>
+                      <button type="button" onclick="pickLabelChip('gen-cab-label','ตู้เอกสารที่',updateGeneratorPreview)" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] font-display text-[#5a5f82]">ตู้เอกสารที่</button>
                     </div>
-                    <p class="text-xs text-[#8b92b2]">ตัวอย่าง: ใส่ 1 ถึง 10 ระบบจะรัน ตู้ยาที่ 1 – ตู้ยาที่ 10 ให้อัตโนมัติ</p>
+                    <div class="flex items-center gap-2.5 pt-1">
+                      <input id="gen-cab-start" type="number" min="1" max="500" value="1" oninput="updateGeneratorPreview()"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#dde3f3] bg-white text-center font-display font-bold text-[#464a6c] focus:ring-4 focus:ring-[var(--brand-soft)] focus:border-[var(--brand)] focus:outline-none" />
+                      <span class="text-[#989eb9] font-display font-semibold">ถึง</span>
+                      <input id="gen-cab-end" type="number" min="1" max="500" value="10" oninput="updateGeneratorPreview()"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#dde3f3] bg-white text-center font-display font-bold text-[#464a6c] focus:ring-4 focus:ring-[var(--brand-soft)] focus:border-[var(--brand)] focus:outline-none" />
+                    </div>
                   </div>
 
-                  <!-- Shelf Range -->
+                  <!-- Optional Sub-Level Range -->
                   <div class="p-4 rounded-2xl bg-[#f8f9fe] border border-[#e8edf9] space-y-2.5">
-                    <label class="text-sm font-display font-semibold text-[#2e335a] block" id="gen-shelf-label-title">
-                      ชั้นยาที่ (หมายเลขเริ่มต้น – สิ้นสุด ต่อ 1 ตู้)
-                    </label>
-                    <div class="flex items-center gap-2.5">
-                      <input id="gen-shelf-start" type="number" min="1" max="50" value="1" oninput="updateGeneratorPreview()"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#dde3f3] bg-white text-center font-display font-bold text-[#2e335a] focus:ring-4 focus:ring-[var(--brand-soft)] focus:border-[var(--brand)] focus:outline-none" />
-                      <span class="text-[#8b92b2] font-display font-semibold">ถึง</span>
-                      <input id="gen-shelf-end" type="number" min="1" max="50" value="4" oninput="updateGeneratorPreview()"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-[#dde3f3] bg-white text-center font-display font-bold text-[#2e335a] focus:ring-4 focus:ring-[var(--brand-soft)] focus:border-[var(--brand)] focus:outline-none" />
+                    <div class="flex items-center justify-between gap-2">
+                      <label class="text-xs font-display font-semibold text-[#464a6c]" id="gen-shelf-label-title">
+                        2. ตำแหน่งย่อยด้านใน (เลือกเปิด/ปิดได้)
+                      </label>
+                      <label class="inline-flex items-center gap-1.5 text-xs font-display font-semibold brand-text cursor-pointer select-none">
+                        <input id="gen-use-sublevel" type="checkbox" checked onchange="toggleGenSublevel()" class="w-4 h-4 rounded accent-[var(--brand)]" />
+                        <span>มีชั้นย่อยด้วย</span>
+                      </label>
                     </div>
-                    <p class="text-xs text-[#8b92b2]">ตัวอย่าง: ใส่ 1 ถึง 4 ระบบจะสร้าง ชั้นที่ 1 – 4 ในทุกตู้</p>
+                    <div id="gen-sublevel-fields" class="space-y-2.5">
+                      <input id="gen-shelf-label" type="text" value="ชั้นที่" oninput="updateGeneratorPreview()" placeholder="เช่น ชั้นที่, ช่องที่, ตะกร้าที่"
+                        class="w-full px-3.5 py-2 rounded-xl border border-[#dde3f3] bg-white text-sm font-display font-semibold text-[#464a6c] focus:ring-4 focus:ring-[var(--brand-soft)] focus:border-[var(--brand)] focus:outline-none" />
+                      <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="pickLabelChip('gen-shelf-label','ชั้นที่',updateGeneratorPreview)" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] font-display text-[#5a5f82]">ชั้นที่</button>
+                        <button type="button" onclick="pickLabelChip('gen-shelf-label','ช่องที่',updateGeneratorPreview)" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] font-display text-[#5a5f82]">ช่องที่</button>
+                        <button type="button" onclick="pickLabelChip('gen-shelf-label','ตะกร้าที่',updateGeneratorPreview)" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] font-display text-[#5a5f82]">ตะกร้าที่</button>
+                        <button type="button" onclick="pickLabelChip('gen-shelf-label','ลิ้นชักที่',updateGeneratorPreview)" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] font-display text-[#5a5f82]">ลิ้นชักที่</button>
+                        <button type="button" onclick="pickLabelChip('gen-shelf-label','แฟ้มที่',updateGeneratorPreview)" class="px-2.5 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] font-display text-[#5a5f82]">แฟ้มที่</button>
+                      </div>
+                      <div class="flex items-center gap-2.5 pt-1">
+                        <input id="gen-shelf-start" type="number" min="1" max="50" value="1" oninput="updateGeneratorPreview()"
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-[#dde3f3] bg-white text-center font-display font-bold text-[#464a6c] focus:ring-4 focus:ring-[var(--brand-soft)] focus:border-[var(--brand)] focus:outline-none" />
+                        <span class="text-[#989eb9] font-display font-semibold">ถึง</span>
+                        <input id="gen-shelf-end" type="number" min="1" max="50" value="4" oninput="updateGeneratorPreview()"
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-[#dde3f3] bg-white text-center font-display font-bold text-[#464a6c] focus:ring-4 focus:ring-[var(--brand-soft)] focus:border-[var(--brand)] focus:outline-none" />
+                      </div>
+                    </div>
+                    <div id="gen-sublevel-off-note" class="hidden py-4 px-3 rounded-xl bg-white/80 border border-dashed border-[#dde3f3] text-xs text-[#8b92b2] text-center">
+                      โหมด 1 ระดับ: สร้างเฉพาะตำแหน่งหลักอย่างเดียว (ไม่แบ่งชั้นย่อย)<br />สามารถเพิ่มชั้นย่อยเข้าภายหลังได้ตลอด
+                    </div>
                   </div>
                 </div>
 
                 <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#f0f3fa]">
                   <label class="inline-flex items-center gap-2 text-sm text-[#474d76] cursor-pointer select-none">
                     <input id="gen-replace-all" type="checkbox" class="w-4 h-4 rounded accent-[var(--brand)]" />
-                    <span>ล้างตู้เดิมทั้งหมดแล้วสร้างใหม่ <span class="text-xs text-[#f64695]">(ถ้าไม่ติ๊ก จะเพิ่มเฉพาะเลขตู้ที่ยังไม่มี)</span></span>
+                    <span>ล้างตำแหน่งเดิมทั้งหมดแล้วสร้างใหม่ <span class="text-xs text-[#e84ca8]">(ถ้าไม่ติ๊ก จะเพิ่มต่อจากของเดิมได้ตลอด)</span></span>
                   </label>
                   <button onclick="handleGenerateLocations()" class="px-5 py-2.5 rounded-xl btn-brand font-display font-semibold text-sm flex items-center gap-2">
-                    <span>⚡</span><span>สร้างตู้และชั้นอัตโนมัติ</span>
+                    <span>⚡</span><span>สร้างตำแหน่งอัตโนมัติ</span>
                   </button>
                 </div>
               </div>
@@ -1245,26 +1273,77 @@
                     </div>
                   </div>
 
-                  <div class="space-y-3">
-                    <label class="block text-sm font-display font-bold text-[#2e335a]">3. กำหนดจำนวนตู้และชั้นเริ่มต้น</label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div class="space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <label class="block text-xs text-[#8b92b2] mb-1">ตู้เริ่มต้นที่</label>
-                        <input id="inst-cab-start" type="number" min="1" value="1" class="w-full px-3 py-2.5 rounded-xl bg-[#f8f9fe] border border-[#dde3f3] text-center text-sm font-display font-bold text-[#2e335a]" />
+                        <label class="block text-sm font-display font-bold text-[#464a6c]">3. กำหนดโครงสร้างและคำเรียกตำแหน่งเริ่มต้น</label>
+                        <p class="text-[11px] text-[#989eb9]">เริ่มต้นด้วย "ตู้ยาที่" — เลือกใช้แค่ตู้/ชั้นอย่างเดียว หรือทั้ง 2 ระดับ และเพิ่มเองได้ตลอดภายหลัง</p>
                       </div>
-                      <div>
-                        <label class="block text-xs text-[#8b92b2] mb-1">ถึงตู้ที่</label>
-                        <input id="inst-cab-end" type="number" min="1" max="100" value="10" class="w-full px-3 py-2.5 rounded-xl bg-[#f8f9fe] border border-[#dde3f3] text-center text-sm font-display font-bold text-[#2e335a]" />
+                      <span id="inst-loc-preview" class="text-[11px] px-3 py-1 rounded-full bg-[#eef8ff] brand-text font-display font-semibold">
+                        ตู้ยาที่ 1–10 • ชั้นที่ 1–4
+                      </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <!-- Primary Level -->
+                      <div class="p-3.5 rounded-2xl bg-[#f8f9fe] border border-[#e8edf9] space-y-2">
+                        <label class="block text-xs font-display font-semibold text-[#464a6c]">คำเรียกตำแหน่งหลัก *</label>
+                        <input id="inst-cab-label" type="text" required value="ตู้ยาที่" oninput="updateInstallerLocPreview()" placeholder="เช่น ตู้ยาที่, ชั้นยาที่, ล็อกที่"
+                          class="w-full px-3 py-2 rounded-xl bg-white border border-[#dde3f3] text-sm font-display font-semibold text-[#464a6c] focus:outline-none focus:border-[var(--brand)]" />
+                        <div class="flex flex-wrap gap-1">
+                          <button type="button" onclick="pickLabelChip('inst-cab-label','ตู้ยาที่',updateInstallerLocPreview)" class="px-2 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] text-[#5a5f82]">ตู้ยาที่</button>
+                          <button type="button" onclick="pickLabelChip('inst-cab-label','ชั้นยาที่',updateInstallerLocPreview)" class="px-2 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] text-[#5a5f82]">ชั้นยาที่</button>
+                          <button type="button" onclick="pickLabelChip('inst-cab-label','ชั้นวางที่',updateInstallerLocPreview)" class="px-2 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] text-[#5a5f82]">ชั้นวางที่</button>
+                          <button type="button" onclick="pickLabelChip('inst-cab-label','ล็อกที่',updateInstallerLocPreview)" class="px-2 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] text-[#5a5f82]">ล็อกที่</button>
+                          <button type="button" onclick="pickLabelChip('inst-cab-label','ตู้เอกสารที่',updateInstallerLocPreview)" class="px-2 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] text-[#5a5f82]">ตู้เอกสารที่</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                          <div>
+                            <label class="block text-[11px] text-[#989eb9] mb-0.5">เริ่มต้นที่</label>
+                            <input id="inst-cab-start" type="number" min="1" value="1" oninput="updateInstallerLocPreview()" class="w-full px-2.5 py-2 rounded-xl bg-white border border-[#dde3f3] text-center text-sm font-display font-bold text-[#464a6c]" />
+                          </div>
+                          <div>
+                            <label class="block text-[11px] text-[#989eb9] mb-0.5">ถึงเลขที่</label>
+                            <input id="inst-cab-end" type="number" min="1" max="100" value="10" oninput="updateInstallerLocPreview()" class="w-full px-2.5 py-2 rounded-xl bg-white border border-[#dde3f3] text-center text-sm font-display font-bold text-[#464a6c]" />
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <label class="block text-xs text-[#8b92b2] mb-1">ชั้นเริ่มต้นที่</label>
-                        <input id="inst-shelf-start" type="number" min="1" value="1" class="w-full px-3 py-2.5 rounded-xl bg-[#f8f9fe] border border-[#dde3f3] text-center text-sm font-display font-bold text-[#2e335a]" />
-                      </div>
-                      <div>
-                        <label class="block text-xs text-[#8b92b2] mb-1">ถึงชั้นที่</label>
-                        <input id="inst-shelf-end" type="number" min="1" max="30" value="4" class="w-full px-3 py-2.5 rounded-xl bg-[#f8f9fe] border border-[#dde3f3] text-center text-sm font-display font-bold text-[#2e335a]" />
+
+                      <!-- Optional Sub Level -->
+                      <div class="p-3.5 rounded-2xl bg-[#f8f9fe] border border-[#e8edf9] space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                          <label class="block text-xs font-display font-semibold text-[#464a6c]">ตำแหน่งย่อยด้านใน</label>
+                          <label class="inline-flex items-center gap-1.5 text-xs font-display font-semibold brand-text cursor-pointer select-none">
+                            <input id="inst-use-sublevel" type="checkbox" checked onchange="toggleInstallerSublevel()" class="w-4 h-4 rounded accent-[var(--brand)]" />
+                            <span>แบ่งชั้นย่อยด้วย</span>
+                          </label>
+                        </div>
+                        <div id="inst-sublevel-fields" class="space-y-2">
+                          <input id="inst-shelf-label" type="text" value="ชั้นที่" oninput="updateInstallerLocPreview()" placeholder="เช่น ชั้นที่, ช่องที่, ตะกร้าที่"
+                            class="w-full px-3 py-2 rounded-xl bg-white border border-[#dde3f3] text-sm font-display font-semibold text-[#464a6c] focus:outline-none focus:border-[var(--brand)]" />
+                          <div class="flex flex-wrap gap-1">
+                            <button type="button" onclick="pickLabelChip('inst-shelf-label','ชั้นที่',updateInstallerLocPreview)" class="px-2 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] text-[#5a5f82]">ชั้นที่</button>
+                            <button type="button" onclick="pickLabelChip('inst-shelf-label','ช่องที่',updateInstallerLocPreview)" class="px-2 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] text-[#5a5f82]">ช่องที่</button>
+                            <button type="button" onclick="pickLabelChip('inst-shelf-label','ตะกร้าที่',updateInstallerLocPreview)" class="px-2 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] text-[#5a5f82]">ตะกร้าที่</button>
+                            <button type="button" onclick="pickLabelChip('inst-shelf-label','แฟ้มที่',updateInstallerLocPreview)" class="px-2 py-0.5 rounded-lg bg-white border border-[#e5eaf6] hover:border-[var(--brand)] text-[11px] text-[#5a5f82]">แฟ้มที่</button>
+                          </div>
+                          <div class="grid grid-cols-2 gap-2 pt-1">
+                            <div>
+                              <label class="block text-[11px] text-[#989eb9] mb-0.5">เริ่มต้นที่</label>
+                              <input id="inst-shelf-start" type="number" min="1" value="1" oninput="updateInstallerLocPreview()" class="w-full px-2.5 py-2 rounded-xl bg-white border border-[#dde3f3] text-center text-sm font-display font-bold text-[#464a6c]" />
+                            </div>
+                            <div>
+                              <label class="block text-[11px] text-[#989eb9] mb-0.5">ถึงเลขที่</label>
+                              <input id="inst-shelf-end" type="number" min="1" max="30" value="4" oninput="updateInstallerLocPreview()" class="w-full px-2.5 py-2 rounded-xl bg-white border border-[#dde3f3] text-center text-sm font-display font-bold text-[#464a6c]" />
+                            </div>
+                          </div>
+                        </div>
+                        <div id="inst-sublevel-off-note" class="hidden py-5 px-3 rounded-xl bg-white/80 border border-dashed border-[#dde3f3] text-xs text-[#8b92b2] text-center">
+                          ใช้โครงสร้าง 1 ระดับอย่างเดียว (ไม่มีชั้นย่อย)<br />สามารถเพิ่มชั้นย่อยทีหลังได้ตลอด
+                        </div>
                       </div>
                     </div>
+
                     <label class="inline-flex items-center gap-2 text-sm text-[#474d76] cursor-pointer pt-1">
                       <input id="inst-sample" type="checkbox" checked class="w-4 h-4 rounded accent-[var(--brand)]" />
                       <span>เติมข้อมูลตัวอย่างเริ่มต้นเพื่อให้ทดลองใช้งานได้ทันที</span>
@@ -1352,11 +1431,19 @@
                 </ul>
               </div>
 
-              <div class="rc-card p-5 bg-gradient-to-br from-[#f8faff] to-[#fff6fb] space-y-2 text-xs sm:text-sm text-[#474d76]">
-                <div class="font-display font-bold text-[#2e335a]">💡 กรณีต้องการโฮสต์บนบัญชี Google เอง 100%</div>
+              <div class="rc-card p-5 bg-gradient-to-br from-[#f8faff] to-[#fff6fb] space-y-3 text-xs sm:text-sm text-[#474d76]">
+                <div class="font-display font-bold text-[#464a6c]">💡 กรณีต้องการโฮสต์บนบัญชี Google เอง 100%</div>
                 <p class="leading-relaxed text-xs text-[#6e7699]">
                   สามารถทำสำเนาไฟล์ Google Sheet ต้นแบบ → เปิดเมนู <code class="bg-white px-1.5 py-0.5 rounded border border-[#e5eaf6]">Extensions &gt; Apps Script</code> → กด <code class="bg-white px-1.5 py-0.5 rounded border border-[#e5eaf6]">Deploy &gt; Web app</code> (Anyone) ได้ใน 3 ขั้นตอน
                 </p>
+                <div class="flex flex-col gap-2 pt-1">
+                  <a id="inst-copy-template-btn" href="#" target="_blank" class="hidden w-full py-2 px-3 rounded-xl btn-brand text-xs font-display font-semibold text-center">
+                    📋 ทำสำเนา Google Sheet ต้นแบบ (1 คลิก)
+                  </a>
+                  <a href="https://github.com/thammathat-ux/drug-locator" target="_blank" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-[#f4f6fc] border border-[#e5eaf6] text-[#464a6c] text-xs font-display font-semibold text-center">
+                    💻 ดูโค้ดต้นฉบับและคู่มือบน GitHub
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -1714,6 +1801,7 @@
         const presetType = opts.presetType === 'document' ? 'document' : 'drug';
         const cabStart = Number(opts.cabStart) || 1;
         const cabEnd = Number(opts.cabEnd) || 10;
+        const useSubLevel = opts.useSubLevel !== false;
         const shelfStart = Number(opts.shelfStart) || 1;
         const shelfEnd = Number(opts.shelfEnd) || 4;
         const cabLabel = opts.cabinetLabel || (presetType === 'document' ? 'ตู้เอกสารที่' : 'ตู้ยาที่');
@@ -1733,13 +1821,24 @@
             sortOrder: c,
             updatedAt: now
           });
-          for (let s = shelfStart; s <= shelfEnd; s++) {
+          if (useSubLevel) {
+            for (let s = shelfStart; s <= shelfEnd; s++) {
+              shelves.push({
+                shelfId: `sh_${c}_${s}`,
+                cabinetId: cabId,
+                shelfNumber: s,
+                shelfName: `${shelfLabel} ${s}`,
+                sortOrder: s,
+                updatedAt: now
+              });
+            }
+          } else {
             shelves.push({
-              shelfId: `sh_${c}_${s}`,
+              shelfId: `sh_${c}_main`,
               cabinetId: cabId,
-              shelfNumber: s,
-              shelfName: `${shelfLabel} ${s}`,
-              sortOrder: s,
+              shelfNumber: 0,
+              shelfName: '',
+              sortOrder: 0,
               updatedAt: now
             });
           }
@@ -2125,33 +2224,53 @@
           LocalDemoDB.verifySession(sheetId, db, authToken);
           const cabStart = parseInt(payload.cabStart, 10);
           const cabEnd = parseInt(payload.cabEnd, 10);
-          const shelfStart = parseInt(payload.shelfStart, 10);
-          const shelfEnd = parseInt(payload.shelfEnd, 10);
+          const useSubLevel = payload.useSubLevel !== false;
+          const shelfStart = parseInt(payload.shelfStart, 10) || 1;
+          const shelfEnd = parseInt(payload.shelfEnd, 10) || 4;
           const replaceAll = Boolean(payload.replaceAll);
-          const cabPrefix = (payload.cabinetLabel || db.settings.cabinetLabel || 'ตู้ยาที่').trim();
-          const shelfPrefix = (payload.shelfLabel || db.settings.shelfLabel || 'ชั้นที่').trim();
+          const cabPrefix = String(payload.cabinetLabel || db.settings.cabinetLabel || 'ตู้ยาที่').trim();
+          const shelfPrefix = String(payload.shelfLabel || db.settings.shelfLabel || 'ชั้นที่').trim();
           const now = new Date().toISOString();
 
-          if (isNaN(cabStart) || isNaN(cabEnd) || cabStart < 1 || cabEnd < cabStart) throw new Error('กรุณาระบุช่วงหมายเลขตู้ให้ถูกต้อง');
-          if (cabEnd - cabStart > 200) throw new Error('สร้างได้สูงสุด 200 ตู้ต่อครั้ง');
-          if (isNaN(shelfStart) || isNaN(shelfEnd) || shelfStart < 1 || shelfEnd < shelfStart) throw new Error('กรุณาระบุช่วงหมายเลขชั้นให้ถูกต้อง');
+          if (!cabPrefix) throw new Error('กรุณาระบุคำเรียกตำแหน่งหลัก');
+          if (isNaN(cabStart) || isNaN(cabEnd) || cabStart < 1 || cabEnd < cabStart) throw new Error('กรุณาระบุช่วงหมายเลขให้ถูกต้อง');
+          if (cabEnd - cabStart > 200) throw new Error('สร้างได้สูงสุด 200 รายการต่อครั้ง');
+          if (useSubLevel && (isNaN(shelfStart) || isNaN(shelfEnd) || shelfStart < 1 || shelfEnd < shelfStart)) {
+            throw new Error('กรุณาระบุช่วงหมายเลขชั้นย่อยให้ถูกต้อง');
+          }
+
+          db.settings.cabinetLabel = cabPrefix;
+          db.settings.shelfLabel = shelfPrefix;
 
           let cabinets = replaceAll ? [] : [...db.cabinets];
           let shelves = replaceAll ? [] : [...db.shelves];
-          const existingNums = new Set(cabinets.map((c) => Number(c.cabinetNumber)));
+          const existingNames = new Set(cabinets.map((c) => String(c.cabinetName).toLowerCase()));
+          const maxSort = cabinets.reduce((m, c) => Math.max(m, Number(c.sortOrder) || 0), 0);
           let createdCount = 0;
 
           for (let cNum = cabStart; cNum <= cabEnd; cNum++) {
-            if (!replaceAll && existingNums.has(cNum)) continue;
+            const fullName = `${cabPrefix} ${cNum}`;
+            if (!replaceAll && existingNames.has(fullName.toLowerCase())) continue;
             const cabId = `cab_${cNum}_${Math.random().toString(36).slice(2, 6)}`;
-            cabinets.push({ cabinetId: cabId, cabinetNumber: cNum, cabinetName: `${cabPrefix} ${cNum}`, note: '', sortOrder: cNum, updatedAt: now });
-            for (let sNum = shelfStart; sNum <= shelfEnd; sNum++) {
+            cabinets.push({ cabinetId: cabId, cabinetNumber: cNum, cabinetName: fullName, note: '', sortOrder: replaceAll ? cNum : (maxSort + createdCount + 1), updatedAt: now });
+            if (useSubLevel) {
+              for (let sNum = shelfStart; sNum <= shelfEnd; sNum++) {
+                shelves.push({
+                  shelfId: `sh_${cNum}_${sNum}_${Math.random().toString(36).slice(2, 6)}`,
+                  cabinetId: cabId,
+                  shelfNumber: sNum,
+                  shelfName: `${shelfPrefix} ${sNum}`,
+                  sortOrder: sNum,
+                  updatedAt: now
+                });
+              }
+            } else {
               shelves.push({
-                shelfId: `sh_${cNum}_${sNum}_${Math.random().toString(36).slice(2, 6)}`,
+                shelfId: `sh_${cNum}_main_${Math.random().toString(36).slice(2, 6)}`,
                 cabinetId: cabId,
-                shelfNumber: sNum,
-                shelfName: `${shelfPrefix} ${sNum}`,
-                sortOrder: sNum,
+                shelfNumber: 0,
+                shelfName: '',
+                sortOrder: 0,
                 updatedAt: now
               });
             }
@@ -2162,7 +2281,7 @@
           db.shelves = shelves;
           if (replaceAll) db.placements = [];
           LocalDemoDB.save(sheetId, db);
-          return { success: true, createdCount, cabinets: LocalDemoDB.joinCabinets(db), items: LocalDemoDB.joinItems(db) };
+          return { success: true, createdCount, settings: db.settings, cabinets: LocalDemoDB.joinCabinets(db), items: LocalDemoDB.joinItems(db) };
         } catch (e) {
           return { success: false, error: e.message };
         }
@@ -2189,14 +2308,24 @@
           db.cabinets.sort((a, b) => a.sortOrder - b.sortOrder);
 
           const otherShelves = db.shelves.filter((s) => s.cabinetId !== cabId);
-          const newShelves = (cabinetPayload.shelves || []).map((s, i) => ({
-            shelfId: s.shelfId || ('sh_' + Math.random().toString(36).slice(2, 8)),
-            cabinetId: cabId,
-            shelfNumber: Number(s.shelfNumber) || (i + 1),
-            shelfName: String(s.shelfName || `ชั้นที่ ${i + 1}`).trim(),
-            sortOrder: Number(s.shelfNumber) || (i + 1),
-            updatedAt: now
-          }));
+          const rawShelves = Array.isArray(cabinetPayload.shelves) ? cabinetPayload.shelves : [];
+          const newShelves = rawShelves.length > 0
+            ? rawShelves.map((s, i) => ({
+                shelfId: s.shelfId || ('sh_' + Math.random().toString(36).slice(2, 8)),
+                cabinetId: cabId,
+                shelfNumber: Number(s.shelfNumber) || (i + 1),
+                shelfName: String(s.shelfName !== undefined ? s.shelfName : `ชั้นที่ ${i + 1}`).trim(),
+                sortOrder: Number(s.shelfNumber) || (i + 1),
+                updatedAt: now
+              }))
+            : [{
+                shelfId: `sh_${cabNum}_main_${Math.random().toString(36).slice(2, 5)}`,
+                cabinetId: cabId,
+                shelfNumber: 0,
+                shelfName: '',
+                sortOrder: 0,
+                updatedAt: now
+              }];
           db.shelves = otherShelves.concat(newShelves);
 
           const validShelfIds = new Set(newShelves.map((s) => s.shelfId));
@@ -2488,16 +2617,28 @@
       return `${first} – ${last}`;
     }
 
+    function isSingleLevelCabinet(cab) {
+      const shelves = (cab && cab.shelves) || [];
+      return shelves.length === 1 && !String(shelves[0].shelfName || '').trim();
+    }
+
     function getLocationInfo(cabinetId, shelfId) {
       if (!cabinetId) return null;
       const cab = state.cabinets.find((c) => c.cabinetId === cabinetId);
       if (!cab) return null;
-      const shelf = (cab.shelves || []).find((s) => s.shelfId === shelfId);
+      const shelf = (cab.shelves || []).find((s) => s.shelfId === shelfId) || (cab.shelves || [])[0] || null;
+      const hasShelfName = Boolean(shelf && String(shelf.shelfName || '').trim());
       return {
         cabinet: cab,
-        shelf: shelf || null,
-        label: shelf ? `${cab.cabinetName} • ${shelf.shelfName}` : cab.cabinetName
+        shelf: shelf,
+        label: hasShelfName ? `${cab.cabinetName} • ${shelf.shelfName}` : cab.cabinetName
       };
+    }
+
+    function pickLabelChip(inputId, value, callback) {
+      const el = document.getElementById(inputId);
+      if (el) el.value = value;
+      if (typeof callback === 'function') callback();
     }
 
     function getPublicUrl() {
@@ -2628,21 +2769,29 @@
       document.getElementById('assign-picker-heading').textContent = `เลือก${itemWord}เพื่อใส่ลงในชั้นนี้`;
       document.getElementById('items-db-heading').textContent = `ฐานข้อมูล${itemWord}ทั้งหมด`;
 
-      document.getElementById('gen-cab-label-title').textContent = `${s.cabinetLabel || 'ตู้ยาที่'} (หมายเลขเริ่มต้น – สิ้นสุด)`;
-      document.getElementById('gen-shelf-label-title').textContent = `${s.shelfLabel || 'ชั้นที่'} (หมายเลขเริ่มต้น – สิ้นสุด ต่อ 1 ตู้)`;
+      const genCabInput = document.getElementById('gen-cab-label');
+      const genShInput = document.getElementById('gen-shelf-label');
+      if (genCabInput && s.cabinetLabel) genCabInput.value = s.cabinetLabel;
+      if (genShInput && s.shelfLabel) genShInput.value = s.shelfLabel;
 
       const sheetLink = document.getElementById('admin-open-sheet-link');
       const sideSheetLink = document.getElementById('sidebar-sheet-link');
+      const copyTplBtn = document.getElementById('inst-copy-template-btn');
       if (state.sheetUrl) {
         sheetLink.href = state.sheetUrl;
         sheetLink.classList.remove('hidden');
         sheetLink.classList.add('inline-flex');
         sideSheetLink.href = state.sheetUrl;
         sideSheetLink.classList.remove('hidden');
+        if (copyTplBtn) {
+          copyTplBtn.href = state.sheetUrl.replace(/\/edit.*$/, '/copy');
+          copyTplBtn.classList.remove('hidden');
+        }
       } else {
         sheetLink.classList.add('hidden');
         sheetLink.classList.remove('inline-flex');
         sideSheetLink.classList.add('hidden');
+        if (copyTplBtn) copyTplBtn.classList.add('hidden');
       }
 
       syncAdminStatusUI();
@@ -2748,6 +2897,7 @@
           .sort((a, b) => String(a.name).localeCompare(String(b.name), 'th', { sensitivity: 'base' }));
         const range = computeAlphaRange(cabItems);
         const shelfCount = (cab.shelves || []).length;
+        const isSingle = isSingleLevelCabinet(cab);
         const previewItems = cabItems.slice(0, 3);
         const moreCount = Math.max(0, cabItems.length - previewItems.length);
         const hasItems = cabItems.length > 0;
@@ -2764,7 +2914,7 @@
                 </div>
                 <div class="min-w-0">
                   <h4 class="font-display font-bold text-sm sm:text-[15px] text-[#464a6c] truncate leading-tight">${esc(cab.cabinetName)}</h4>
-                  <div class="text-[11px] sm:text-xs text-[#989eb9] mt-0.5">${shelfCount} ชั้น • <span class="font-semibold text-[#5a5f82]">${cabItems.length} รายการ</span></div>
+                  <div class="text-[11px] sm:text-xs text-[#989eb9] mt-0.5">${isSingle ? '' : `${shelfCount} ชั้น • `}<span class="font-semibold text-[#5a5f82]">${cabItems.length} รายการ</span></div>
                 </div>
               </div>
               <span class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full font-display font-bold text-[11px] sm:text-xs shrink-0"
@@ -2896,9 +3046,10 @@
       const range = computeAlphaRange(cabItems);
       const shelves = cab.shelves || [];
 
+      const isSingle = isSingleLevelCabinet(cab);
       document.getElementById('cdm-title').textContent = cab.cabinetName;
       document.getElementById('cdm-range').textContent = range;
-      document.getElementById('cdm-subtitle').textContent = `${shelves.length} ชั้น • ${cabItems.length} รายการ${cab.note ? ' • ' + cab.note : ''}`;
+      document.getElementById('cdm-subtitle').textContent = `${isSingle ? '' : shelves.length + ' ชั้น • '}${cabItems.length} รายการ${cab.note ? ' • ' + cab.note : ''}`;
 
       const body = document.getElementById('cdm-body');
       if (shelves.length === 0) {
@@ -2906,13 +3057,13 @@
       } else {
         body.innerHTML = shelves.map((sh) => {
           const shItems = cabItems
-            .filter((it) => it.shelfId === sh.shelfId)
+            .filter((it) => it.shelfId === sh.shelfId || (isSingle && !it.shelfId))
             .sort((a, b) => String(a.name).localeCompare(String(b.name), 'th', { sensitivity: 'base' }));
 
           return `
             <div class="rounded-2xl border border-[#edf0f8] overflow-hidden bg-white shadow-2xs">
               <div class="px-4 py-2.5 bg-[#f7f9fe] border-b border-[#edf0f8] flex items-center justify-between">
-                <span class="font-display font-bold text-sm text-[#2e335a]">${esc(sh.shelfName)}</span>
+                <span class="font-display font-bold text-sm text-[#2e335a]">${esc(sh.shelfName || ('รายการใน ' + cab.cabinetName))}</span>
                 <span class="text-xs px-2.5 py-0.5 rounded-full ${shItems.length > 0 ? 'brand-soft-bg brand-text font-bold' : 'bg-[#eef1f8] text-[#8b92b2]'}">${shItems.length} รายการ</span>
               </div>
               <div class="divide-y divide-[#f2f4fb]">
@@ -3217,17 +3368,32 @@
     // =========================================================================
     // 8. ADMIN TAB 1: LOCATIONS
     // =========================================================================
+    function toggleGenSublevel() {
+      const checked = document.getElementById('gen-use-sublevel').checked;
+      document.getElementById('gen-sublevel-fields').classList.toggle('hidden', !checked);
+      document.getElementById('gen-sublevel-off-note').classList.toggle('hidden', checked);
+      updateGeneratorPreview();
+    }
+
     function updateGeneratorPreview() {
+      const cabLbl = (document.getElementById('gen-cab-label').value || state.settings.cabinetLabel || 'ตู้ยาที่').trim();
+      const shLbl = (document.getElementById('gen-shelf-label').value || state.settings.shelfLabel || 'ชั้นที่').trim();
+      const useSub = document.getElementById('gen-use-sublevel').checked;
       const c1 = parseInt(document.getElementById('gen-cab-start').value, 10) || 1;
       const c2 = parseInt(document.getElementById('gen-cab-end').value, 10) || 1;
       const s1 = parseInt(document.getElementById('gen-shelf-start').value, 10) || 1;
       const s2 = parseInt(document.getElementById('gen-shelf-end').value, 10) || 1;
       const cCount = Math.max(0, c2 - c1 + 1);
       const sCount = Math.max(0, s2 - s1 + 1);
-      document.getElementById('gen-preview-badge').textContent = `${cCount} ตู้ × ${sCount} ชั้น = ${cCount * sCount} ช่อง`;
+      document.getElementById('gen-preview-badge').textContent = useSub
+        ? `${cabLbl} ${c1}–${c2} × ${shLbl} ${s1}–${s2} (${cCount * sCount} ช่อง)`
+        : `${cabLbl} ${c1}–${c2} (แบบ 1 ระดับ • ${cCount} ตำแหน่ง)`;
     }
 
     async function handleGenerateLocations() {
+      const cabinetLabel = (document.getElementById('gen-cab-label').value || 'ตู้ยาที่').trim();
+      const shelfLabel = (document.getElementById('gen-shelf-label').value || 'ชั้นที่').trim();
+      const useSubLevel = document.getElementById('gen-use-sublevel').checked;
       const cabStart = parseInt(document.getElementById('gen-cab-start').value, 10);
       const cabEnd = parseInt(document.getElementById('gen-cab-end').value, 10);
       const shelfStart = parseInt(document.getElementById('gen-shelf-start').value, 10);
@@ -3235,16 +3401,15 @@
       const replaceAll = document.getElementById('gen-replace-all').checked;
 
       if (replaceAll && state.cabinets.length > 0) {
-        if (!confirm('ยืนยันการล้างตู้เดิมทั้งหมดแล้วสร้างใหม่? (รายการยาที่เคยจัดไว้จะกลับเป็น "ยังไม่จัดเก็บ")')) {
+        if (!confirm('ยืนยันการล้างตำแหน่งเดิมทั้งหมดแล้วสร้างใหม่? (รายการที่เคยจัดไว้จะกลับเป็น "ยังไม่จัดเก็บ")')) {
           return;
         }
       }
 
-      showLoading(true, 'กำลังสร้างตู้และชั้นจัดเก็บ...');
+      showLoading(true, 'กำลังสร้างตำแหน่งจัดเก็บ...');
       const res = await API.generateLocations(state.sheetId, state.authToken, {
-        cabStart, cabEnd, shelfStart, shelfEnd, replaceAll,
-        cabinetLabel: state.settings.cabinetLabel,
-        shelfLabel: state.settings.shelfLabel
+        cabStart, cabEnd, useSubLevel, shelfStart, shelfEnd, replaceAll,
+        cabinetLabel, shelfLabel
       });
       showLoading(false);
 
@@ -3252,11 +3417,13 @@
         showToast(res.error || 'สร้างไม่สำเร็จ', 'error');
         return;
       }
+      if (res.settings) state.settings = { ...state.settings, ...res.settings };
       state.cabinets = res.cabinets || [];
       state.items = res.items || state.items;
+      renderBranding();
       renderAdminLocations();
       renderPublicView();
-      showToast(`สร้างตู้ใหม่เรียบร้อยแล้ว ${res.createdCount} ตู้`, 'success');
+      showToast(`สร้างตำแหน่งใหม่เรียบร้อยแล้ว ${res.createdCount} ตำแหน่ง`, 'success');
     }
 
     function renderAdminLocations() {
@@ -3289,7 +3456,7 @@
             <div class="flex flex-wrap gap-1.5">
               ${shelves.map((sh) => {
                 const cnt = cabItems.filter((it) => it.shelfId === sh.shelfId).length;
-                return `<span class="text-xs px-2.5 py-1 rounded-xl bg-white border border-[#edf0f8] text-[#474d76]">${esc(sh.shelfName)} <span class="brand-text font-semibold">(${cnt})</span></span>`;
+                return `<span class="text-xs px-2.5 py-1 rounded-xl bg-white border border-[#edf0f8] text-[#474d76]">${esc(sh.shelfName || '1 ระดับ (รวมในช่องหลัก)')} <span class="brand-text font-semibold">(${cnt})</span></span>`;
               }).join('')}
             </div>
           </div>
@@ -3355,12 +3522,7 @@
         });
       });
 
-      if (shelves.length === 0) {
-        showToast('กรุณามีอย่างน้อย 1 ชั้นภายในตู้', 'error');
-        return;
-      }
-
-      showLoading(true, 'กำลังบันทึกตู้...');
+      showLoading(true, 'กำลังบันทึกตำแหน่ง...');
       const res = await API.saveCabinet(state.sheetId, state.authToken, {
         cabinetId, cabinetNumber, cabinetName, note, shelves, sortOrder: cabinetNumber
       });
@@ -3441,7 +3603,7 @@
         return `
           <button onclick="selectAssignShelf('${esc(sh.shelfId)}')"
             class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold border transition ${active ? 'btn-brand border-transparent' : 'bg-[#f8f9fe] border-[#e5eaf6] text-[#474d76] hover:bg-[#eef3fc]'}">
-            ${esc(sh.shelfName)} <span class="${active ? 'text-white/85' : 'text-[#8b92b2]'}">(${cnt})</span>
+            ${esc(sh.shelfName || 'ช่องหลัก (1 ระดับ)')} <span class="${active ? 'text-white/85' : 'text-[#8b92b2]'}">(${cnt})</span>
           </button>
         `;
       }).join('');
@@ -4062,10 +4224,37 @@
     // =========================================================================
     function onInstallerPresetChange(type) {
       const depInput = document.getElementById('inst-department');
+      const cabLbl = document.getElementById('inst-cab-label');
       if (type === 'document') {
         if (!depInput.value || depInput.value === 'คลังยา') depInput.value = 'คลังเอกสาร';
+        if (cabLbl && (!cabLbl.value || cabLbl.value === 'ตู้ยาที่')) cabLbl.value = 'ตู้เอกสารที่';
       } else {
         if (!depInput.value || depInput.value === 'คลังเอกสาร') depInput.value = 'คลังยา';
+        if (cabLbl && (!cabLbl.value || cabLbl.value === 'ตู้เอกสารที่')) cabLbl.value = 'ตู้ยาที่';
+      }
+      updateInstallerLocPreview();
+    }
+
+    function toggleInstallerSublevel() {
+      const checked = document.getElementById('inst-use-sublevel').checked;
+      document.getElementById('inst-sublevel-fields').classList.toggle('hidden', !checked);
+      document.getElementById('inst-sublevel-off-note').classList.toggle('hidden', checked);
+      updateInstallerLocPreview();
+    }
+
+    function updateInstallerLocPreview() {
+      const cabLbl = (document.getElementById('inst-cab-label').value || 'ตู้ยาที่').trim();
+      const shLbl = (document.getElementById('inst-shelf-label').value || 'ชั้นที่').trim();
+      const useSub = document.getElementById('inst-use-sublevel').checked;
+      const c1 = parseInt(document.getElementById('inst-cab-start').value, 10) || 1;
+      const c2 = parseInt(document.getElementById('inst-cab-end').value, 10) || 1;
+      const s1 = parseInt(document.getElementById('inst-shelf-start').value, 10) || 1;
+      const s2 = parseInt(document.getElementById('inst-shelf-end').value, 10) || 1;
+      const badge = document.getElementById('inst-loc-preview');
+      if (badge) {
+        badge.textContent = useSub
+          ? `${cabLbl} ${c1}–${c2} • ${shLbl} ${s1}–${s2}`
+          : `${cabLbl} ${c1}–${c2} (1 ระดับ)`;
       }
     }
 
@@ -4081,6 +4270,9 @@
         adminEmail: document.getElementById('inst-email').value.trim(),
         adminUsername: document.getElementById('inst-username').value.trim(),
         adminPassword: document.getElementById('inst-password').value,
+        cabinetLabel: (document.getElementById('inst-cab-label').value || 'ตู้ยาที่').trim(),
+        shelfLabel: (document.getElementById('inst-shelf-label').value || 'ชั้นที่').trim(),
+        useSubLevel: document.getElementById('inst-use-sublevel').checked,
         cabStart: parseInt(document.getElementById('inst-cab-start').value, 10) || 1,
         cabEnd: parseInt(document.getElementById('inst-cab-end').value, 10) || 10,
         shelfStart: parseInt(document.getElementById('inst-shelf-start').value, 10) || 1,
