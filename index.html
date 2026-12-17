@@ -1431,19 +1431,11 @@
                 </ul>
               </div>
 
-              <div class="rc-card p-5 bg-gradient-to-br from-[#f8faff] to-[#fff6fb] space-y-3 text-xs sm:text-sm text-[#474d76]">
-                <div class="font-display font-bold text-[#464a6c]">💡 กรณีต้องการโฮสต์บนบัญชี Google เอง 100%</div>
+              <div class="rc-card p-5 bg-gradient-to-br from-[#f8faff] to-[#fff6fb] space-y-2.5 text-xs sm:text-sm text-[#474d76]">
+                <div class="font-display font-bold text-[#464a6c]">🛡️ ความปลอดภัยและการแยกฐานข้อมูล</div>
                 <p class="leading-relaxed text-xs text-[#6e7699]">
-                  สามารถทำสำเนาไฟล์ Google Sheet ต้นแบบ → เปิดเมนู <code class="bg-white px-1.5 py-0.5 rounded border border-[#e5eaf6]">Extensions &gt; Apps Script</code> → กด <code class="bg-white px-1.5 py-0.5 rounded border border-[#e5eaf6]">Deploy &gt; Web app</code> (Anyone) ได้ใน 3 ขั้นตอน
+                  ทุกหน่วยงานที่ติดตั้งผ่านหน้านี้จะได้ฐานข้อมูล Google Sheet แยกเฉพาะหน่วยงานของตัวเอง 100% ข้อมูลไม่ปะปนกับหน่วยงานอื่น สามารถปรับแก้ชื่อตู้/ชั้นและจัดการบัญชีผู้ใช้ในชีท <strong>Users</strong> ได้เองทันที พร้อมรับการอัปเดตฟีเจอร์ใหม่โดยอัตโนมัติ
                 </p>
-                <div class="flex flex-col gap-2 pt-1">
-                  <a id="inst-copy-template-btn" href="#" target="_blank" class="hidden w-full py-2 px-3 rounded-xl btn-brand text-xs font-display font-semibold text-center">
-                    📋 ทำสำเนา Google Sheet ต้นแบบ (1 คลิก)
-                  </a>
-                  <a href="https://github.com/thammathat-ux/drug-locator" target="_blank" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-[#f4f6fc] border border-[#e5eaf6] text-[#464a6c] text-xs font-display font-semibold text-center">
-                    💻 ดูโค้ดต้นฉบับและคู่มือบน GitHub
-                  </a>
-                </div>
               </div>
             </div>
           </div>
@@ -2776,22 +2768,16 @@
 
       const sheetLink = document.getElementById('admin-open-sheet-link');
       const sideSheetLink = document.getElementById('sidebar-sheet-link');
-      const copyTplBtn = document.getElementById('inst-copy-template-btn');
-      if (state.sheetUrl) {
+      if (state.adminUnlocked && state.sheetUrl) {
         sheetLink.href = state.sheetUrl;
         sheetLink.classList.remove('hidden');
         sheetLink.classList.add('inline-flex');
         sideSheetLink.href = state.sheetUrl;
         sideSheetLink.classList.remove('hidden');
-        if (copyTplBtn) {
-          copyTplBtn.href = state.sheetUrl.replace(/\/edit.*$/, '/copy');
-          copyTplBtn.classList.remove('hidden');
-        }
       } else {
         sheetLink.classList.add('hidden');
         sheetLink.classList.remove('inline-flex');
         sideSheetLink.classList.add('hidden');
-        if (copyTplBtn) copyTplBtn.classList.add('hidden');
       }
 
       syncAdminStatusUI();
@@ -3189,10 +3175,12 @@
       state.adminUnlocked = true;
       state.authToken = res.authToken;
       state.currentUser = res.currentUser;
+      if (res.sheetUrl) state.sheetUrl = res.sheetUrl;
       state.users = res.users || [];
       sessionStorage.setItem('dl_auth_token_' + (state.sheetId || 'default'), res.authToken);
       document.getElementById('setup-password').value = '';
       document.getElementById('setup-password-confirm').value = '';
+      renderBranding();
       showToast('สร้างบัญชีผู้ดูแลและบันทึกลงชีท Users สำเร็จ!', 'success');
       renderAdminGateOrDashboard();
     }
@@ -3222,9 +3210,11 @@
       state.adminUnlocked = true;
       state.authToken = res.authToken;
       state.currentUser = res.currentUser;
+      if (res.sheetUrl) state.sheetUrl = res.sheetUrl;
       state.users = res.users || [];
       sessionStorage.setItem('dl_auth_token_' + (state.sheetId || 'default'), res.authToken);
       document.getElementById('login-password').value = '';
+      renderBranding();
       showToast(`ยินดีต้อนรับ ${res.currentUser.displayName || res.currentUser.username}`, 'success');
       renderAdminGateOrDashboard();
     }
@@ -3234,8 +3224,10 @@
       state.adminUnlocked = false;
       state.authToken = '';
       state.currentUser = null;
+      state.sheetUrl = '';
       sessionStorage.removeItem('dl_auth_token_' + (state.sheetId || 'default'));
       await API.logoutAdminSession(oldToken);
+      renderBranding();
       renderAdminGateOrDashboard();
       showToast('ออกจากระบบหลังบ้านแล้ว', 'info');
     }
@@ -4362,7 +4354,7 @@
       }
       state.apiError = '';
       state.sheetId = res.sheetId || state.sheetId;
-      state.sheetUrl = res.sheetUrl || '';
+      if (res.sheetUrl) state.sheetUrl = res.sheetUrl;
       state.hasUsers = Boolean(res.hasUsers);
       if (IS_REMOTE_API) {
         state.webAppUrl = window.location.href.split('?')[0];
@@ -4429,8 +4421,10 @@
         if (sessRes.success) {
           state.authToken = savedToken;
           state.currentUser = sessRes.currentUser;
+          if (sessRes.sheetUrl) state.sheetUrl = sessRes.sheetUrl;
           state.users = sessRes.users || [];
           state.adminUnlocked = true;
+          renderBranding();
         } else {
           sessionStorage.removeItem('dl_auth_token_' + (state.sheetId || 'default'));
         }
