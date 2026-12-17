@@ -604,7 +604,28 @@
         <!-- ================================================================ -->
         <section id="view-admin" class="hidden w-full space-y-5">
           <!-- Auth Gate: Login OR First-Time Admin Setup (Zero Hardcoded Password!) -->
-          <div id="admin-auth-gate" class="max-w-md mx-auto rc-card p-6 sm:p-8 my-6">
+          <div id="admin-auth-gate" class="max-w-md mx-auto rc-card p-6 sm:p-8 my-6 space-y-5">
+            <!-- API Connection Warning Banner (shown if remote GAS API isn't updated/reachable yet) -->
+            <div id="auth-api-error" class="hidden p-3.5 rounded-2xl bg-[#fff0f7] border border-[#f8cbe3] text-xs text-[#b82d7d] space-y-1.5">
+              <div class="font-display font-bold flex items-center gap-1.5">
+                <span>⚠️</span><span>เชื่อมต่อฐานข้อมูล Google Sheets ไม่สำเร็จ</span>
+              </div>
+              <div id="auth-api-error-text" class="leading-relaxed"></div>
+              <button type="button" onclick="reloadAppData()" class="px-3 py-1 rounded-xl bg-white border border-[#f5b7d8] text-[#d63794] font-display font-semibold">
+                🔄 ลองเชื่อมต่อใหม่
+              </button>
+            </div>
+
+            <!-- Explicit Switcher so user is NEVER stuck on Setup or Login -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#f4f6fc] border border-[#e8edf8]">
+              <button type="button" id="auth-tab-login" onclick="setAuthScreen('login')" class="py-2 rounded-xl text-xs sm:text-sm font-display font-semibold transition">
+                🔐 เข้าสู่ระบบ
+              </button>
+              <button type="button" id="auth-tab-setup" onclick="setAuthScreen('setup')" class="py-2 rounded-xl text-xs sm:text-sm font-display font-semibold transition">
+                ✨ สร้างบัญชีครั้งแรก
+              </button>
+            </div>
+
             <!-- Mode A: First-Time Setup (when Users sheet is empty) -->
             <div id="admin-setup-box" class="hidden">
               <div class="text-center mb-5">
@@ -1629,7 +1650,9 @@
       webAppUrl: INIT_CONFIG.webAppUrl || window.location.href.split('?')[0],
       mode: ['public', 'admin', 'install'].includes(INIT_CONFIG.mode) ? INIT_CONFIG.mode : 'public',
       adminTab: 'locations',
-      hasUsers: false,
+      hasUsers: true,
+      apiError: '',
+      authScreen: 'auto',
       adminUnlocked: false,
       authToken: '',
       currentUser: null,
@@ -2933,12 +2956,30 @@
     // =========================================================================
     // 7. ADMIN AUTH (Users Sheet) & TABS
     // =========================================================================
+    function setAuthScreen(mode) {
+      state.authScreen = mode;
+      renderAdminGateOrDashboard();
+    }
+
     function renderAdminGateOrDashboard() {
       const gate = document.getElementById('admin-auth-gate');
       const dash = document.getElementById('admin-dashboard');
       const setupBox = document.getElementById('admin-setup-box');
       const loginBox = document.getElementById('admin-login-box');
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabSetup = document.getElementById('auth-tab-setup');
+      const errWrap = document.getElementById('auth-api-error');
+      const errTxt = document.getElementById('auth-api-error-text');
       syncAdminStatusUI();
+
+      if (errWrap) {
+        if (state.apiError) {
+          errWrap.classList.remove('hidden');
+          errTxt.textContent = state.apiError;
+        } else {
+          errWrap.classList.add('hidden');
+        }
+      }
 
       if (state.adminUnlocked) {
         gate.classList.add('hidden');
@@ -2951,13 +2992,22 @@
       } else {
         gate.classList.remove('hidden');
         dash.classList.add('hidden');
-        if (!state.hasUsers) {
+        const showSetup = state.authScreen === 'setup' || (state.authScreen === 'auto' && !state.hasUsers && !state.apiError);
+        if (showSetup) {
           setupBox.classList.remove('hidden');
           loginBox.classList.add('hidden');
+          tabSetup.classList.add('bg-white', 'text-[#464a6c]', 'shadow-xs');
+          tabSetup.classList.remove('text-[#989eb9]');
+          tabLogin.classList.remove('bg-white', 'text-[#464a6c]', 'shadow-xs');
+          tabLogin.classList.add('text-[#989eb9]');
           setTimeout(() => document.getElementById('setup-displayName').focus(), 50);
         } else {
           setupBox.classList.add('hidden');
           loginBox.classList.remove('hidden');
+          tabLogin.classList.add('bg-white', 'text-[#464a6c]', 'shadow-xs');
+          tabLogin.classList.remove('text-[#989eb9]');
+          tabSetup.classList.remove('bg-white', 'text-[#464a6c]', 'shadow-xs');
+          tabSetup.classList.add('text-[#989eb9]');
           setTimeout(() => document.getElementById('login-username').focus(), 50);
         }
       }
@@ -4113,9 +4163,12 @@
       if (!silent) showLoading(false);
 
       if (!res.success) {
-        if (!silent) showToast(res.error || 'โหลดข้อมูลไม่สำเร็จ', 'error');
+        state.apiError = res.error || 'โหลดข้อมูลจากฐานข้อมูลไม่สำเร็จ';
+        if (!silent) showToast(state.apiError, 'error');
+        if (state.mode === 'admin' && !state.adminUnlocked) renderAdminGateOrDashboard();
         return;
       }
+      state.apiError = '';
       state.sheetId = res.sheetId || state.sheetId;
       state.sheetUrl = res.sheetUrl || '';
       state.hasUsers = Boolean(res.hasUsers);
@@ -4130,8 +4183,12 @@
 
       renderBranding();
       renderPublicView();
-      if (state.mode === 'admin' && state.adminUnlocked && !silent) {
-        switchAdminTab(state.adminTab);
+      if (state.mode === 'admin') {
+        if (state.adminUnlocked && !silent) {
+          switchAdminTab(state.adminTab);
+        } else if (!state.adminUnlocked) {
+          renderAdminGateOrDashboard();
+        }
       }
     }
 
